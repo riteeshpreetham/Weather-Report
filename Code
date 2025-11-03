@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: white; /* Main background set to white */
+      font-family: sans-serif;
+      padding-bottom: 50px; /* Add padding to bottom so we can scroll */
+    }
+
+    .container-fluid {
+      width: 90%; /* Widened for new content */
+      max-width: 600px; /* Set a max width */
+      margin: 40px auto;
+      padding: 10px;
+    }
+
+    .inputs {
+      padding: 2rem 0 2rem 0;
+      text-align: center;
+      justify-content: center;
+      background: #d00808;
+      border-radius: 5px;
+    }
+
+    .inputs input[type="text"] {
+      height: 4rem;
+      width: 70%;
+      background: #212121;
+      font-weight: bold;
+      font-size: 1rem;
+      padding: 10px;
+      border: none;
+      background-color: transparent;
+      border: 2px solid #c2c2c2;
+      border-radius: 2px;
+      margin-right: 4px;
+      color: white;
+    }
+
+    .inputs input[type="text"]::placeholder {
+      color: #c2c2c2;
+    }
+
+    .inputs input[type="submit"] {
+      height: 3rem;
+      width: 6rem;
+      background: hwb(0 4% 96%);
+      font-weight: bold;
+      color: white;
+      font-size: 1rem;
+      margin-top: 20px;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .inputs input[type="submit"]:hover {
+      background: #c0c0c0;
+    }
+    
+    /* --- Main Weather Display --- */
+    .wrapper {
+      background-color: white;
+      margin: 50px auto;
+      border-radius: 2px;
+      /* Animation added */
+      box-shadow: 0 0 8px rgba(5, 72, 181, 0.3);
+      animation: pulseBorder 3s infinite ease-in-out;
+      overflow: hidden; /* To keep h2 inside rounded corners */
+    }
+
+    @keyframes pulseBorder {
+      0% {
+        box-shadow: 0 0 8px rgba(5, 72, 181, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 20px rgba(5, 72, 181, 0.9);
+      }
+      100% {
+        box-shadow: 0 0 8px rgba(5, 72, 181, 0.3);
+      }
+    }
+
+    .wrapper h2 {
+      padding: 10px 0;
+      text-align: center;
+      background: #0548b5;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    .wrapper h2 span {
+      font-size: 1.5rem;
+      color: #fa0303;
+    }
+    
+    .wrapper p {
+      margin: 20px 25px;
+      text-align: left;
+      color: #04214c;
+      font-size: 20px;
+    }
+
+    .wrapper p span {
+      color: hsl(28, 100%, 50%);
+      font-size: 22px;
+      float: right; /* Aligns data to the right */
+    }
+    
+    /* --- NEW: Forecast Sections --- */
+    .forecast-section {
+      margin-top: 40px;
+    }
+    
+    .forecast-section h3 {
+      color: #04214c;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    
+    .forecast-container {
+      display: flex;
+      overflow-x: auto; /* Allows horizontal scrolling */
+      padding: 10px 5px;
+      background: #f4f4f4;
+      border-radius: 5px;
+    }
+    
+    /* Individual forecast item card */
+    .forecast-item {
+      flex: 0 0 auto; /* Prevents shrinking */
+      width: 100px;
+      padding: 10px;
+      margin-right: 10px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      text-align: center;
+      color: #04214c;
+    }
+    
+    .forecast-item .time, .forecast-item .day {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+    
+    .forecast-item .icon {
+      font-size: 1.8rem;
+      margin: 10px 0;
+    }
+    
+    .forecast-item .temp {
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    
+    .forecast-item .temp-low {
+      font-size: 0.9rem;
+      color: #666;
+    }
+    
+
+    /* --- DYNAMIC WEATHER EFFECTS (Unchanged) --- */
+    #weather-effect-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 100;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #weather-effect-container.rain {
+      background-image:
+        linear-gradient(175deg, transparent, transparent 49%, rgba(255, 255, 255, 0.2) 50%, transparent 60%),
+        linear-gradient(175deg, transparent, transparent 49%, rgba(255, 255, 255, 0.2) 50%, transparent 60%);
+      background-size: 30px 60px, 40px 50px;
+      background-position: 0 0, 20px 10px;
+      animation: rain-animation 0.5s linear infinite;
+    }
+
+    @keyframes rain-animation {
+      0% {
+        background-position: 0 0, 20px 10px;
+      }
+      100% {
+        background-position: 0 100%, 20px 110%;
+      }
+    }
+
+    .sun {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 50px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background-color: #ffcc00;
+      box-shadow: 0 0 20px #ffcc00,
+        0 0 60px #ffaa00,
+        0 0 100px #ff6600;
+      animation: sun-burn 1.5s infinite alternate ease-in-out;
+    }
+
+    #weather-effect-container.hot .sun {
+      display: block;
+    }
+
+    @keyframes sun-burn {
+      0% {
+        transform: scale(1);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="weather-effect-container">
+    <div class="sun"></div>
+  </div>
+
+  <div class="container-fluid">
+    <section class="main">
+      <section class="inputs">
+        <input type="text" placeholder="Enter any city..." id="cityinput">
+        <input type="submit" value="Submit" id="add">
+      </section>
+
+      <section class="display">
+        <div class="wrapper">
+          <h2 id="cityoutput"></h2>
+          <p id="description">Sky: <span></span></p>
+          <p id="temp">Temp: <span></span></p>
+          <p id="wind">Wind: <span></span></p>
+        </div>
+        
+        <div class="forecast-section">
+          <h3>Today's Hourly Forecast</h3>
+          <div class="forecast-container" id="hourly-container">
+            </div>
+        </div>
+        
+        <div class="forecast-section">
+          <h3>7-Day Forecast</h3>
+          <div class="forecast-container" id="daily-container">
+            </div>
+        </div>
+
+      </section>
+    </section>
+  </div>
+  
+  <script>
+    // --- Element Selectors ---
+    const inputval = document.querySelector('#cityinput');
+    const btn = document.querySelector('#add');
+    const city = document.querySelector('#cityoutput');
+    const descrip = document.querySelector('#description span');
+    const temp = document.querySelector('#temp span');
+    const wind = document.querySelector('#wind span');
+    const weatherEffect = document.querySelector('#weather-effect-container');
+    const hourlyContainer = document.querySelector('#hourly-container');
+    const dailyContainer = document.querySelector('#daily-container');
+    
+    // No API key needed for Open-Meteo!
+
+    btn.addEventListener('click', function() {
+      const cityName = inputval.value;
+      if (!cityName) {
+        alert('Please enter a city name');
+        return;
+      }
+
+      // --- Step 1: Geocoding (City Name -> Lat/Lon) ---
+      fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${cityName}&count=1`)
+        .then(res => res.json())
+        .then(geoData => {
+          if (!geoData.results) {
+            throw new Error('City not found');
+          }
+          const location = geoData.results[0];
+          const lat = location.latitude;
+          const lon = location.longitude;
+          const displayName = location.name;
+          
+          city.innerHTML = `Weather of <span>${displayName}<span>`;
+
+          // --- Step 2: Fetch Weather Data ---
+          return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,weathercode&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto`);
+        })
+        .then(res => res.json())
+        .then(data => {
+          
+          // --- Step 3: Populate Current Weather ---
+          const current = data.current_weather;
+          const tempCelsius = current.temperature.toFixed(1);
+          const weatherDesc = getWeatherDescription(current.weathercode);
+          
+          temp.innerHTML = `${tempCelsius} °C`;
+          descrip.innerHTML = weatherDesc;
+          wind.innerHTML = `${current.windspeed.toFixed(1)} km/h`;
+
+          // --- Step 4: Handle Dynamic Effects ---
+          weatherEffect.className = ''; // Reset effects
+          if (weatherDesc.toLowerCase().includes('rain')) {
+            weatherEffect.classList.add('rain');
+          }
+          if (tempCelsius > 30) {
+            weatherEffect.classList.add('hot');
+          }
+          
+          // --- Step 5: Populate Hourly Forecast ---
+          hourlyContainer.innerHTML = ''; // Clear old data
+          const hourly = data.hourly;
+          const now = new Date();
+          const currentHour = now.getHours();
+          
+          // Find the index for the current hour
+          const startIndex = hourly.time.findIndex(time => new Date(time).getHours() >= currentHour);
+          
+          // Show the next 24 hours
+          for (let i = startIndex; i < startIndex + 24; i++) {
+            const time = new Date(hourly.time[i]);
+            const hour = time.getHours();
+            
+            const item = document.createElement('div');
+            item.className = 'forecast-item';
+            item.innerHTML = `
+              <div class="time">${hour}:00</div>
+              <div class="icon">${getWeatherIcon(hourly.weathercode[i])}</div>
+              <div class="temp">${hourly.temperature_2m[i].toFixed(1)}°</div>
+            `;
+            hourlyContainer.appendChild(item);
+          }
+          
+          // --- Step 6: Populate Daily Forecast ---
+          dailyContainer.innerHTML = ''; // Clear old data
+          const daily = data.daily;
+          const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          
+          for (let i = 0; i < daily.time.length; i++) {
+            const date = new Date(daily.time[i]);
+            const dayName = days[date.getUTCDay()]; // Use UTC day to match API
+            
+            const item = document.createElement('div');
+            item.className = 'forecast-item';
+            item.innerHTML = `
+              <div class="day">${dayName}</div>
+              <div class="icon">${getWeatherIcon(daily.weathercode[i])}</div>
+              <div class="temp">${daily.temperature_2m_max[i].toFixed(1)}°</div>
+              <div class="temp-low">${daily.temperature_2m_min[i].toFixed(1)}°</div>
+            `;
+            dailyContainer.appendChild(item);
+          }
+          
+        })
+        .catch(err => {
+          console.error(err);
+          alert('City not found or API error. Please try again.');
+        });
+    });
+
+    // --- Helper Functions for Weather Codes ---
+    
+    function getWeatherIcon(code) {
+      if (code === 0) return '☀️'; // Clear sky
+      if (code >= 1 && code <= 3) return '🌥️'; // Mainly clear, partly cloudy
+      if (code >= 45 && code <= 48) return '🌫️'; // Fog
+      if (code >= 51 && code <= 57) return '🌧️'; // Drizzle
+      if (code >= 61 && code <= 67) return '🌧️'; // Rain
+      if (code >= 71 && code <= 77) return '❄️'; // Snow
+      if (code >= 80 && code <= 82) return '🌦️'; // Rain showers
+      if (code >= 85 && code <= 86) return '🌨️'; // Snow showers
+      if (code >= 95 && code <= 99) return '⛈️'; // Thunderstorm
+      return '☁️';
+    }
+
+    function getWeatherDescription(code) {
+      const descriptions = {
+        0: 'Clear sky',
+        1: 'Mainly clear',
+        2: 'Partly cloudy',
+        3: 'Overcast',
+        45: 'Fog',
+        48: 'Depositing rime fog',
+        51: 'Light drizzle',
+        53: 'Moderate drizzle',
+        55: 'Dense drizzle',
+        56: 'Light freezing drizzle',
+        57: 'Dense freezing drizzle',
+        61: 'Slight rain',
+        63: 'Moderate rain',
+        65: 'Heavy rain',
+        66: 'Light freezing rain',
+        67: 'Heavy freezing rain',
+        71: 'Slight snow fall',
+        73: 'Moderate snow fall',
+        75: 'Heavy snow fall',
+        77: 'Snow grains',
+        80: 'Slight rain showers',
+        81: 'Moderate rain showers',
+        82: 'Violent rain showers',
+        85: 'Slight snow showers',
+        86: 'Heavy snow showers',
+        95: 'Thunderstorm',
+        96: 'Thunderstorm with slight hail',
+        99: 'Thunderstorm with heavy hail',
+      };
+      return descriptions[code] || 'Cloudy';
+    }
+
+  </script>
+</body>
+</html>
